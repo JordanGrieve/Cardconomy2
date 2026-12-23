@@ -1,59 +1,78 @@
-# CARDONOMY
+# Cardonomy
 
-A community marketplace for trading cards — buy, sell, and **trade** with collectors and local game shops (LGS). Built as a high-fidelity interactive prototype (mobile app + responsive desktop web), with **live card images** pulled from public TCG APIs.
+A clickable prototype of a UK trading card marketplace, where collectors buy, sell and trade
+with each other and with their local game shops.
 
-> Prototype / design exploration. Runs as static files — no build step, no backend.
+**Status:** prototype. The screens, navigation and saved state work, apart from some Digimon
+listings (see below). The listings, prices, shops, payments and card scanning are made up.
+There's no backend, and accounts aren't real.
+
+## What you can try
+
+- **Buy:** search and filter, open a listing with its price history, then add it to your cart
+  or make an offer. There's a checkout and a watchlist. Auctions have a page but no
+  listings yet.
+- **Sell:** list one card with a step-by-step form, scan many cards in a batch, or sell to a
+  local shop: scan the pile, check the results, send it, then accept the shop's offer in a
+  message thread.
+- **Trade:** match card for card, see how fair a trade looks, and agree where to meet.
+- **Run a shop:** a storefront, a sales dashboard, an inbox for checking the collections people
+  want to sell to the shop, and a sign-up flow for new shops.
+
+Card pictures are real. They load from public card databases for Magic, Pokémon,
+Yu-Gi-Oh! and One Piece, and fall back to a drawn placeholder if one can't be found. Digimon cards
+currently show the placeholder, and opening nine of the Digimon listings crashes the desktop
+site. The same nine can crash the mobile app too: one when you open it from search,
+the others when you tap them in your cart.
 
 ## Run it
 
-It's plain HTML + in-browser React (Babel compiles on load). Just serve the folder:
+There's nothing to install. Serve the folder with any static server:
 
 ```bash
-npx serve .        # or: python3 -m http.server
+npx serve .
 ```
 
-Then open:
-- **`index.html`** — the mobile app (iOS frame: browse, search, listing, cart, watching, sell, trade, shop dashboard)
-- **`Desktop.html`** — the responsive desktop web app (auto-hands off to the mobile app below ~760px)
+Then open one of the two versions:
 
-GitHub Pages works out of the box (static hosting).
+| Page | What it is |
+| --- | --- |
+| `index.html` | The mobile app, in a phone frame |
+| `Desktop.html` | The desktop site. Below about 760px wide it hands over to the mobile app |
 
-## What's inside
+You need to be online, because React and the card images load from the web. The first load is
+slow because the JSX is compiled in the browser.
 
-**Marketplace** — browse / search / filters, listing detail with price history, Buy It Now / offers / auctions, cart & checkout, watchlist + portfolio, active-bid surfacing.
+To compile it ahead of time into `dist/`, which is what `vercel.json` is set up to deploy:
 
-**Sell** — single-card listing wizard, bulk scan-to-list (Live Sweep), and the full **sell-to-a-local-shop** flow (QR intake → scan → review → offer → in-person pickup).
+```bash
+npm install
+npm run build
+```
 
-**Trade** — card-for-card matching, an "Open to Offers" board, a fairness meter, and a **meetup-location agreement** flow (shops / public spots / propose-your-own, with counter-offers).
+## How it's put together
 
-**LGS** — shop storefronts, the shop-side buylist dashboard, vault/trade-hub framing, and shop enrollment.
+React 18 with no framework and no bundler. Each `.jsx` file puts its components on `window`,
+so the order of the script tags in `index.html` matters. State is kept in `localStorage`.
 
-**Live card images** — real art by game:
-- Magic → Scryfall
-- Pokémon → pokemontcg.io
-- Yu-Gi-Oh → YGOPRODeck
-- One Piece → optcgapi.com
-- Digimon → digimoncard.io
+| Files | What they hold |
+| --- | --- |
+| `app.jsx`, `screen_*.jsx` | The mobile app and its screens |
+| `desktop*.jsx` | The desktop site and its pages |
+| `components.jsx` | Shared UI: card art, icons, navigation, theme colours |
+| `data.jsx` | All the made-up listings, sets, shops and traders |
+| `card_images.jsx` | Finds and caches the real card pictures |
+| `build.js` | The build that compiles the JSX into `dist/` |
 
-Results cache in `localStorage`; anything that can't resolve falls back to a styled placeholder.
+## More detail
 
-## Project structure
+- [HANDOVER.md](HANDOVER.md): the goals, the architecture and the conventions
+- [docs/user-flows-and-features.md](docs/user-flows-and-features.md): every screen and how
+  they connect
+- [docs/tcg-market-research-uk-eu.md](docs/tcg-market-research-uk-eu.md): the market
+  research, with sources
 
-| File | Purpose |
-|---|---|
-| `index.html` | Mobile app entry (loads the screens below) |
-| `Desktop.html` | Desktop web entry |
-| `data.jsx` | Mock data — games, sets, listings, shops, traders, buylist |
-| `card_images.jsx` | Real-image resolver (TCG APIs + cache) |
-| `components.jsx` | Shared UI — card art, slabs, nav, logo, theme tokens |
-| `app.jsx` | Mobile navigation + state |
-| `screen_*.jsx` | Mobile screens (home, search, listing, sell, shop, trade, account, …) |
-| `desktop*.jsx` | Desktop shell + pages |
-| `cc-tweaks.jsx` | Theme/accent controls (Light / Dark / Midnight) |
-| `ads/` `logos/` `sets/` `lots/` | Image assets referenced by the app |
+## Credits and licence
 
-## Notes
-
-- In-browser Babel means a brief first-load compile — fine for a prototype, not for production.
-- The marketplace data is mock; payments/accounts are simulated.
-- `CARDONOMY (Standalone).html` is a self-contained offline build (may lag the source).
+Card images, game names and logos belong to their owners. This project isn't connected to or
+endorsed by any of them. There's no licence file, so the code isn't licensed for reuse.
