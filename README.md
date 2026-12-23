@@ -40,6 +40,9 @@ Then open one of the two versions:
 | `index.html` | The mobile app, in a phone frame |
 | `Desktop.html` | The desktop site. Below about 760px wide it hands over to the mobile app |
 
+On Linux, the mobile page's Desktop button only works in the built version, so open
+`Desktop.html` directly.
+
 You need to be online, because React and the card images load from the web. The first load is
 slow because the JSX is compiled in the browser.
 
